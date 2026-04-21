@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql-taskmanager-compose
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: "taskmanager"
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      dockerfile: src/TaskManager.API/Dockerfile
+    container_name: taskmanager-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "server=mysql;port=3306;database=taskmanager;user=root;password=123456"
+      MySql__ServerVersion: "8.4.8"
+      Database__ApplyMigrationsOnStartup: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "5180:8080"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: "http://localhost:5180"
+    container_name: taskmanager-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  mysql_data:

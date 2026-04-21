@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "Novo Perfil",
+    "Projects": [
+      {
+        "Path": "src\\TaskManager.API\\TaskManager.API.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
